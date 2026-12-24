@@ -32,6 +32,30 @@ The root `amplify.yml` defines a dependency-free static build and publishes only
 
 Official reference: https://docs.aws.amazon.com/amplify/hosting/userguide/build-settings.html
 
+## Manual deployment fallback (AWS CLI)
+
+Create a ZIP locally without contacting AWS:
+
+```sh
+python3 scripts/deploy_amplify.py package
+python3 -m unittest discover -s scripts -v
+```
+
+The manual path is for an existing, non-Git-connected Amplify WEB application and branch. It is not a way to bypass account authentication, project permissions or region restrictions. First sign in with an authorized temporary-credential AWS CLI profile (AWS CLI v2 supports `aws login` for eligible accounts), confirm the target AWS account and Region, and verify an existing app and branch. Do not create a second app if one already exists.
+
+```sh
+aws --profile careerpilot --region <project-region> sts get-caller-identity
+aws --profile careerpilot --region <project-region> amplify list-apps
+python3 scripts/deploy_amplify.py deploy \
+  --profile careerpilot --region <project-region> \
+  --expected-account <12-digit-account-id> \
+  --app-id <amplify-app-id> --branch <existing-branch>
+```
+
+The script checks the account, app and branch before explicitly prompting for deployment. An actual deployment may incur usage charges. It does not create or delete apps, grant permissions, print presigned upload credentials, or modify account settings. It only packages and deploys the three frontend assets. The AWS operations are mocked in the included unit tests; the actual AWS deployment must be verified after authentication.
+
+Official reference: https://docs.aws.amazon.com/cli/latest/reference/amplify/create-deployment.html
+
 ## Roadmap
 - Authentication and user-scoped cloud storage (Cognito, API Gateway, Lambda, DynamoDB).
 - Resume uploads with authenticated, scoped S3 access.
